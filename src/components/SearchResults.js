@@ -1,7 +1,10 @@
-import React from 'react';
+
+import React, { useState } from 'react';
 import Song from './Song';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
+import { useDispatch } from 'react-redux';
+import { addSong } from '../redux/libraryActions';
 
 const ResultsContainer = styled.div`
   background: linear-gradient(90deg, #e3f2fd 0%, #bbdefb 100%);
@@ -37,23 +40,44 @@ const AddButton = styled.button`
   }
 `;
 
-const SearchResults = ({ songs, onAdd }) => (
-  <ResultsContainer>
-    <ResultsTitle>Resultados de búsqueda</ResultsTitle>
-    <p>{songs.length}</p>
-    <div>
-      {songs.map(song => (
-        <SongItem key={song.id}>
-          <Link to={`/song/${song.id}`} style={{ textDecoration: 'none', flex: 1 }}>
-            <Song {...song} />
-          </Link>
-          <AddButton onClick={() => onAdd(song)}>
-            Agregar a mi biblioteca
-          </AddButton>
-        </SongItem>
-      ))}
-    </div>
-  </ResultsContainer>
-);
+const SearchResults = ({ songs }) => {
+  const dispatch = useDispatch();
+  const [message, setMessage] = useState('');
+
+  const handleAdd = (song) => {
+    dispatch(addSong({
+      id: song.id,
+      title: song.title,
+      artist: song.artist,
+      album: song.album,
+    }));
+    setMessage('Canción agregada a la biblioteca');
+    setTimeout(() => setMessage(''), 1500);
+  };
+
+  return (
+    <ResultsContainer>
+      <ResultsTitle>Resultados de búsqueda</ResultsTitle>
+      <p>{songs.length}</p>
+      {message && (
+        <div style={{ color: '#1565c0', background: '#e3f2fd', padding: '0.5rem 1rem', borderRadius: '6px', marginBottom: '1rem', textAlign: 'center' }}>
+          {message}
+        </div>
+      )}
+      <div>
+        {songs.map(song => (
+          <SongItem key={song.id}>
+            <Link to={`/song/${song.id}`} style={{ textDecoration: 'none', flex: 1 }}>
+              <Song {...song} />
+            </Link>
+            <AddButton onClick={() => handleAdd(song)}>
+              Agregar a mi biblioteca
+            </AddButton>
+          </SongItem>
+        ))}
+      </div>
+    </ResultsContainer>
+  );
+};
 
 export default SearchResults;
